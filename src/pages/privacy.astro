@@ -1,19 +1,19 @@
 ---
 // ⚠️ DRAFT FOR LEGAL REVIEW — not final legal text. Have a lawyer / DPO check
-// it (GDPR + Greek law 4624/2019 + ePrivacy) before relying on it, and fill in
-// the [bracketed] items (GA4 retention, form retention).
+// it (GDPR + Greek law 4624/2019 + ePrivacy) before relying on it. Items to
+// fill in: none left (all placeholders are filled).
 import Base from "../layouts/Base.astro";
 import Header from "../components/Header.astro";
 import MenuOverlay from "../components/MenuOverlay.astro";
 import Footer from "../components/Footer.astro";
 ---
-<Base title="Privacy & cookie policy — Untitled Office" description="How Untitled Office uses cookies, Google Analytics, session recording and contact-form data.">
+<Base title="Privacy & cookie policy — Untitled Office" description="How Untitled Office uses cookies, Google Analytics, PostHog, session recording and contact-form data.">
   <MenuOverlay />
   <Header />
   <main>
     <article class="pv edge">
       <h1 class="pv-title">Privacy &amp; cookie policy</h1>
-      <p class="pv-meta mono">Last updated: 28-11-2026</p>
+      <p class="pv-meta mono">Last updated: 02-12-2026</p>
 
       <h2>Who we are</h2>
       <p>
@@ -31,11 +31,23 @@ import Footer from "../components/Footer.astro";
         as counts only, never which keys) to tell human visitors from automated or bot traffic, and
         send these counts to Google Analytics as a “behaviour summary”. Google Analytics 4 does not store
         IP addresses. We don’t use this data for advertising. If you also allow session recording, we
-        link it to your recordings (see below); we don’t combine it with any other data. It is kept for
-        [14 months — set in our GA4 account].
+        link it to your recordings (see below); we don’t combine it with any other data. It is kept for 14 months.
       </p>
       <p>
-        Without your consent, Google Tag Manager still loads, but analytics cookies are not set.
+        <strong>PostHog (only with your consent).</strong> Allowing analytics also turns on PostHog,
+        a product-analytics tool run by PostHog Inc. Your data is sent to and stored on PostHog’s EU
+        Cloud, in the EU. PostHog records the pages you view, how you arrived (referrer and campaign
+        tags), what you click, device and browser type, and approximate location (country). Your IP
+        address is not stored with events: it may be used briefly to work out your country, then
+        it is discarded. It gives your browser a random ID so visits can be told
+        apart; we never link it to your name, e-mail or any other detail about you. It never records
+        what you type or the values of form fields. Analytics alone does not let PostHog record your
+        visit: its replays need your separate consent to session recording (see below). We don’t use
+        PostHog for advertising. Events are kept for 1 year.
+      </p>
+      <p>
+        Without your consent, PostHog isn’t loaded at all: its code isn’t downloaded, it sets no
+        cookies and sends nothing. Google Tag Manager still loads, but analytics cookies are not set.
         Google may receive limited, cookieless signals (Consent Mode) that cannot identify you.
       </p>
       <p>
@@ -51,8 +63,8 @@ import Footer from "../components/Footer.astro";
         <strong>Contact form.</strong> When you send the contact form, we receive the details you
         enter (name, telephone, e-mail, website, budget and your message). The form is handled by
         Netlify Forms, our hosting provider, which stores the submission and forwards it to us. We
-        use it only to reply to your enquiry and keep it for as long as needed for that
-        [and any follow-up work].
+        use it only to reply to your enquiry and, if it turns into a project, for that work. We keep your message for 1 year and then delete it.
+        If your enquiry turns into ongoing work with us, we keep it for as long as that work needs it.
       </p>
 
       <h2>Session recording and AI analysis</h2>
@@ -91,11 +103,22 @@ import Footer from "../components/Footer.astro";
         year. The results sent to Google Analytics are kept as described above.
       </p>
       <p>
+        <strong>PostHog replays.</strong> If you allow session recording <em>and</em> analytics,
+        PostHog (see “What we collect” above) also records replays of your visit: clicks, mouse
+        movement, scrolling, the pages you view and what appears on screen. They are stored on
+        PostHog’s EU Cloud, in the EU. Anything you type into a field is masked and never recorded;
+        the contact form’s fields and the cookie settings panel are blocked from replays entirely, and
+        the content of what the site sends (such as the contact form submission) is never captured.
+        PostHog replays are kept for 30 days, are not analysed with AI
+        and are not used for advertising.
+      </p>
+      <p>
         <strong>Legal basis and withdrawing consent.</strong> Session recording is based on your
         consent to the “Session recording” category specifically (GDPR Art. 6(1)(a)); allowing
-        analytics alone does not turn it on, and without it nothing is recorded. You can withdraw
-        consent at any time through “Cookie settings” in the footer: recording stops from then on and
-        its session-storage keys are removed. To have a recording deleted sooner, email us.
+        analytics alone does not turn on recording, and without it nothing is recorded. You can withdraw
+        consent at any time through “Cookie settings” in the footer: recording (ours and PostHog’s)
+        stops from then on and its session-storage keys are removed; analytics keeps running if you
+        still allow it. To have a recording deleted sooner, email us.
       </p>
 
       <h2>Cookies and browser storage</h2>
@@ -108,8 +131,13 @@ import Footer from "../components/Footer.astro";
             <tr><td><code>cc_cookie</code></td><td>Remembers your cookie choice</td><td>6 months</td><td>Necessary</td></tr>
             <tr><td><code>_ga</code></td><td>Tells visits apart (Google Analytics)</td><td>2 years</td><td>Analytics, with consent</td></tr>
             <tr><td><code>_ga_&lt;ID&gt;</code></td><td>Keeps session state (Google Analytics)</td><td>2 years</td><td>Analytics, with consent</td></tr>
+            <tr><td><code>ph_&lt;ID&gt;_posthog</code></td><td>Anonymous visitor ID and current session (PostHog)</td><td>1 year</td><td>Analytics, with consent</td></tr>
+            <tr><td><code>ph_&lt;ID&gt;_posthog</code></td><td>PostHog settings and anonymous ID (local storage, not a cookie)</td><td>Until you withdraw consent</td><td>Analytics, with consent</td></tr>
+            <tr><td><code>__ph_opt_in_out_&lt;ID&gt;</code></td><td>Remembers that PostHog may run (local storage, not a cookie)</td><td>Until you withdraw consent</td><td>Analytics, with consent</td></tr>
+            <tr><td><code>ph_&lt;ID&gt;_*</code></td><td>Current tab and session state (PostHog, session storage, not a cookie)</td><td>Until you close the tab</td><td>Analytics, with consent</td></tr>
             <tr><td><code>uo_rec_sid</code></td><td>Recording session ID (session storage, not a cookie)</td><td>Until you close the tab</td><td>Session recording, with consent</td></tr>
             <tr><td><code>uo_rec_src</code></td><td>Traffic source of the visit: referrer and UTM tags (session storage, not a cookie)</td><td>Until you close the tab</td><td>Session recording, with consent</td></tr>
+            <tr><td><code>ph_&lt;ID&gt;_replay_pending_buffer</code></td><td>Replay data waiting to be sent to PostHog (session storage, not a cookie)</td><td>Until sent, or you close the tab</td><td>Session recording (with analytics), with consent</td></tr>
           </tbody>
         </table>
       </div>
@@ -117,9 +145,11 @@ import Footer from "../components/Footer.astro";
 
       <h2>Legal basis</h2>
       <p>
-        Analytics cookies are used only with your consent (GDPR Art. 6(1)(a) and the ePrivacy rules).
-        Session recording and its AI analysis are used only with your separate consent to the
-        “Session recording” category (GDPR Art. 6(1)(a) and the ePrivacy rules).
+        Analytics cookies, including PostHog, are used only with your consent (GDPR Art. 6(1)(a) and
+        the ePrivacy rules).
+        Session recording (our own recorder with its AI analysis, and PostHog replays) is used only
+        with your separate consent to the “Session recording” category (GDPR Art. 6(1)(a) and the
+        ePrivacy rules).
         The consent cookie is strictly necessary to remember your choice. Umami’s cookieless,
         anonymous statistics are based on our legitimate interest (GDPR Art. 6(1)(f)). Contact-form data is used
         to answer your request (GDPR Art. 6(1)(b)).
@@ -129,14 +159,17 @@ import Footer from "../components/Footer.astro";
       <p>
         You can change or withdraw consent at any time:
         <button type="button" class="pv-btn u-link" data-cc-settings>open cookie settings</button>
-        (also linked in the footer). If you switch analytics off, we remove the Google Analytics cookies.
-        If you switch session recording off, we stop recording your visits and remove its session-storage keys.
+        (also linked in the footer). If you switch analytics off, we remove the Google Analytics cookies,
+        and PostHog stops straight away and its cookies and stored keys are deleted.
+        If you switch session recording off, we and PostHog stop recording your visits and remove the
+        recording session-storage keys; analytics carries on if you still allow it.
       </p>
 
       <h2>Who else processes data</h2>
       <p>
         Google (Google Analytics, Google Tag Manager, Gemini AI, Google Cloud), Anthropic (Claude AI, analysis of
-        session recordings), Umami Software (Umami Cloud statistics) and Netlify (hosting, forms and
+        session recordings), PostHog Inc. (product analytics and, with your consent to session recording,
+        session replays, stored on its EU Cloud), Umami Software (Umami Cloud statistics) and Netlify (hosting, forms and
         session-recording storage) process data on our behalf. Some of this may happen outside the EU, under the safeguards these providers
         offer (such as the EU–US Data Privacy Framework and standard contractual clauses).
       </p>

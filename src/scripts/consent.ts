@@ -6,7 +6,8 @@ import * as CookieConsent from "vanilla-cookieconsent";
 // would be linked on every page by Astro, even for returning visitors). The
 // site's overrides in global.css (#cc-main vars) win regardless of order.
 import ccCss from "vanilla-cookieconsent/dist/cookieconsent.css?inline";
-import { CONSENT_COOKIE, CONSENT_REVISION, CONSENT_DAYS, DISMISS_KEY, bannerDismissed } from "./consent-config";
+import { CONSENT_COOKIE, CONSENT_REVISION, CONSENT_DAYS, DISMISS_KEY, bannerDismissed, clearCookies } from "./consent-config";
+import { startPostHog, stopPostHog } from "./posthog";
 
 type Gtag = (...args: unknown[]) => void;
 declare global {
@@ -14,19 +15,7 @@ declare global {
 }
 
 /** Remove Google Analytics cookies (_ga, _ga_<ID>) on every domain variant GA may use. */
-function clearGaCookies() {
-  const host = location.hostname;
-  const parts = host.split(".");
-  const domains = ["", host, "." + host];
-  if (parts.length > 2) domains.push("." + parts.slice(-2).join("."));
-  document.cookie.split("; ").forEach((c) => {
-    const name = c.split("=")[0];
-    if (!/^_ga(_|$)/.test(name)) return;
-    domains.forEach((d) => {
-      document.cookie = `${name}=; Max-Age=0; path=/${d ? "; domain=" + d : ""}`;
-    });
-  });
-}
+const clearGaCookies = () => clearCookies(/^_ga(_|$)/);
 
 /** sessionStorage keys written by the GTM session-recording tag. */
 const REC_KEYS = ["uo_rec_sid", "uo_rec_src"];
@@ -50,6 +39,10 @@ function applyConsent() {
     consent_recording: recording ? "granted" : "denied",
   });
   if (!analytics) clearGaCookies();
+  // PostHog needs analytics: start now (no reload), or stop + delete its storage.
+  // Its session replay additionally needs the recording category.
+  if (analytics) startPostHog(recording);
+  else stopPostHog();
   if (!recording) {
     try { REC_KEYS.forEach((k) => sessionStorage.removeItem(k)); } catch { /* storage off: nothing stored */ }
   }
@@ -100,7 +93,8 @@ export function startConsent(): Promise<void> {
       necessary: { enabled: true, readOnly: true },
       analytics: {
         enabled: false,
-        autoClear: { cookies: [{ name: /^_ga/ }] },
+        // PostHog's localStorage/sessionStorage keys are cleared by stopPostHog()
+        autoClear: { cookies: [{ name: /^_ga/ }, { name: /^(ph_|__ph_)/ }] },
       },
       // separate from analytics, off by default (its sessionStorage keys are
       // cleared in applyConsent: autoClear only handles cookies)
@@ -137,26 +131,31 @@ export function startConsent(): Promise<void> {
               {
                 title: "Analytics",
                 description:
-                  "Google Analytics 4 tells us which pages are visited and how, on what kind of device, and from roughly where. We also count interactions per page (counts only, never which keys) to tell people from bots. We don’t use it for ads.",
+                  "Google Analytics 4 tells us which pages are visited and how, on what kind of device, and from roughly where. We also count interactions per page (counts only, never which keys) to tell people from bots. PostHog (hosted in the EU) records the pages you view and what you click, never what you type. Neither records your visit: that’s the separate Session recording choice below. We don’t use either for ads.",
                 linkedCategory: "analytics",
                 cookieTable: {
                   headers: { name: "Cookie", purpose: "Purpose", duration: "Duration" },
                   body: [
                     { name: "_ga", purpose: "Tells visits apart (Google Analytics)", duration: "2 years" },
                     { name: "_ga_<ID>", purpose: "Keeps session state (Google Analytics)", duration: "2 years" },
+                    { name: "ph_<ID>_posthog", purpose: "Anonymous visitor ID and current session (PostHog)", duration: "1 year" },
+                    { name: "ph_<ID>_posthog", purpose: "PostHog settings and anonymous ID (local storage)", duration: "Until you withdraw consent" },
+                    { name: "__ph_opt_in_out_<ID>", purpose: "Remembers that PostHog may run (local storage)", duration: "Until you withdraw consent" },
+                    { name: "ph_<ID>_*", purpose: "Current tab and session state (PostHog, session storage)", duration: "Until you close the tab" },
                   ],
                 },
               },
               {
                 title: "Session recording",
                 description:
-                  "A separate choice, off unless you allow it. We record your visit (clicks, scrolling, pages and what’s on screen, never what you type) and analyse it with Google’s Gemini AI and Anthropic’s Claude AI. Recordings are deleted after 12 months and never used for ads.",
+                  "A separate choice, off unless you allow it; allowing analytics alone does not turn on recording. We record your visit (clicks, scrolling, pages and what’s on screen, never what you type) and analyse it with Google’s Gemini AI and Anthropic’s Claude AI; these recordings are deleted after 12 months. If you’ve also allowed analytics, PostHog (hosted in the EU) records replays of your visit too, with the contact form fields and this panel never recorded. Recordings are never used for ads.",
                 linkedCategory: "recording",
                 cookieTable: {
                   headers: { name: "Storage key", purpose: "Purpose", duration: "Duration" },
                   body: [
                     { name: "uo_rec_sid", purpose: "Recording session ID (session storage)", duration: "Until you close the tab" },
                     { name: "uo_rec_src", purpose: "Traffic source of the visit: referrer and UTM tags (session storage)", duration: "Until you close the tab" },
+                    { name: "ph_<ID>_replay_pending_buffer", purpose: "Replay data waiting to be sent to PostHog (session storage)", duration: "Until sent, or you close the tab" },
                   ],
                 },
               },

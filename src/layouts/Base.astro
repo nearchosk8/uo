@@ -91,6 +91,11 @@ const { title = "Untitled Office — Design Office, Athens", description = "Unti
   // no valid choice yet → show the banner, unless it was closed with the X
   // earlier in this session (then it waits for the next visit)
   if (!readStoredConsent() && !bannerDismissed()) loadConsent().then((m) => m.startConsent());
+  // PostHog: start on load for a returning visitor who allowed analytics (like
+  // the Consent Mode restore in <head>), with replay only if they also allowed
+  // session recording. Without analytics, posthog-js isn't downloaded.
+  const stored = readStoredConsent();
+  if (stored?.analytics) import("../scripts/posthog").then((m) => m.startPostHog(stored.recording));
   document.addEventListener("click", (e) => {
     const t = e.target instanceof Element ? e.target.closest("[data-cc-settings]") : null;
     if (!t) return;
