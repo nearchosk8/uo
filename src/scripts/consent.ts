@@ -131,7 +131,7 @@ export function startConsent(): Promise<void> {
               {
                 title: "Analytics",
                 description:
-                  "Google Analytics 4 tells us which pages are visited and how, on what kind of device, and from roughly where. We also count interactions per page (counts only, never which keys) to tell people from bots. PostHog (hosted in the EU) records the pages you view and what you click, never what you type. Neither records your visit: that’s the separate Session recording choice below. We don’t use either for ads.",
+                  "Google Analytics 4 tells us which pages are visited and how, on what kind of device, and from roughly where. We also count interactions per page (counts only, never which keys) to tell people from bots. PostHog (hosted in the EU) records the pages you view and what you click, never what you type. Neither records your visit: that’s the separate Session recording choice below. We may also use PostHog’s AI assistant to summarise this data; PostHog shares it with AI providers (Google, Anthropic, Microsoft and OpenAI) for this, and it’s never used to make decisions about you. We don’t use either for ads.",
                 linkedCategory: "analytics",
                 cookieTable: {
                   headers: { name: "Cookie", purpose: "Purpose", duration: "Duration" },

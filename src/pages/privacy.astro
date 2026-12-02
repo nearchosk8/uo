@@ -1,7 +1,9 @@
 ---
 // ⚠️ DRAFT FOR LEGAL REVIEW — not final legal text. Have a lawyer / DPO check
-// it (GDPR + Greek law 4624/2019 + ePrivacy) before relying on it. Items to
-// fill in: none left (all placeholders are filled).
+// it (GDPR + Greek law 4624/2019 + ePrivacy) before relying on it. To check in
+// particular: the "AI analysis of PostHog data" paragraph and PostHog's AI
+// sub-processors in "Who else processes data". Items to fill in: none left
+// (all placeholders are filled).
 import Base from "../layouts/Base.astro";
 import Header from "../components/Header.astro";
 import MenuOverlay from "../components/MenuOverlay.astro";
@@ -44,6 +46,16 @@ import Footer from "../components/Footer.astro";
         what you type or the values of form fields. Analytics alone does not let PostHog record your
         visit: its replays need your separate consent to session recording (see below). We don’t use
         PostHog for advertising. Events are kept for 1 year.
+      </p>
+      <p>
+        <strong>AI analysis of PostHog data.</strong> We may use PostHog’s built-in AI assistant to
+        help us analyse the analytics data PostHog collects, for example to summarise trends or build
+        reports. To do this, PostHog sends that data to the AI providers it works with (currently
+        Alphabet/Google, Anthropic, Microsoft and OpenAI), which act on PostHog’s behalf. According to
+        PostHog, the data is not used to train those providers’ models. We use the AI only to help us
+        understand how the site is used overall, never to make decisions about individual visitors.
+        This only applies to data from visitors who allowed analytics: if you don’t, nothing about
+        your visit is sent to PostHog in the first place.
       </p>
       <p>
         Without your consent, PostHog isn’t loaded at all: its code isn’t downloaded, it sets no
@@ -170,7 +182,9 @@ import Footer from "../components/Footer.astro";
         Google (Google Analytics, Google Tag Manager, Gemini AI, Google Cloud), Anthropic (Claude AI, analysis of
         session recordings), PostHog Inc. (product analytics and, with your consent to session recording,
         session replays, stored on its EU Cloud), Umami Software (Umami Cloud statistics) and Netlify (hosting, forms and
-        session-recording storage) process data on our behalf. Some of this may happen outside the EU, under the safeguards these providers
+        session-recording storage) process data on our behalf. For PostHog’s AI features, Alphabet/Google,
+        Anthropic, Microsoft and OpenAI also process analytics data as sub-processors of PostHog, acting on
+        PostHog’s behalf. Some of this may happen outside the EU, under the safeguards these providers
         offer (such as the EU–US Data Privacy Framework and standard contractual clauses).
       </p>
 
